@@ -161,23 +161,23 @@ Docker socket access is privileged and effectively grants container-control capa
 <!-- Screenshots are not included yet. Place images below these paths when captured. -->
 
 ### Overview
-
+![OpsAgent Dashboard](docs/screenshots/Overview.png)
 `docs/Screenshots/Overview.png`
 
 ### Incident history
-
+![OpsAgent Dashboard](docs/screenshots/recent_incidents_overview.png)
 `docs/Screenshots/recent_incidents_overview.png`
 
 ### Incident details
-
+![OpsAgent Dashboard](docs/screenshots/sample_issue_details.png)
 `docs/Screenshots/sample_issue_details.png`
 
 ### Human approval interface
-
+![OpsAgent Dashboard](docs/screenshots/Human-in-the-loop_approval_page.png)
 `docs/Screenshots/Human-in-the-loop_approval_page.png`
 
 ### Analytics
-
+![OpsAgent Dashboard](docs/screenshots/Analytics_of_activity.png)
 `docs/Screenshots/Analytics_of_activity.png`
 
 ## Evaluation Results
