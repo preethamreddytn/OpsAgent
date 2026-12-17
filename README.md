@@ -162,23 +162,23 @@ Docker socket access is privileged and effectively grants container-control capa
 
 ### Overview
 
-`docs/screenshots/overview.png`
+`docs/Screenshots/Overview.png`
 
 ### Incident history
 
-`docs/screenshots/incidents.png`
+`docs/Screenshots/recent_incidents_overview.png`
 
 ### Incident details
 
-`docs/screenshots/incident-details.png`
+`docs/Screenshots/sample_issue_details.png`
 
 ### Human approval interface
 
-`docs/screenshots/approvals.png`
+`docs/Screenshots/Human-in-the-loop_approval_page.png`
 
 ### Analytics
 
-`docs/screenshots/analytics.png`
+`docs/Screenshots/Analytics_of_activity.png`
 
 ## Evaluation Results
 
