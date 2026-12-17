@@ -1,0 +1,61 @@
+groups:
+  - name: opsagent-alerts
+
+    rules:
+      - alert: HighCPUUsage
+        expr: sum(rate(container_cpu_usage_seconds_total{name="target-app"}[30s])) * 100 > 80
+        for: 15s
+        labels:
+          severity: warning
+          service: target-app
+        annotations:
+          summary: "High CPU utilization"
+          description: "Target application CPU usage exceeds 80%."
+
+      - alert: HighMemoryUsage
+        expr: container_memory_working_set_bytes{name="target-app"} / 1024 / 1024 > 200
+        for: 15s
+        labels:
+          severity: warning
+          service: target-app
+        annotations:
+          summary: "High memory utilization"
+          description: "Target application memory usage exceeds 200 MiB."
+
+      - alert: ApplicationErrors
+        expr: sum(increase(http_requests_total{job="target-app",status="5xx",handler!="/health/db"}[1m])) > 0
+        labels:
+          severity: critical
+          service: target-app
+        annotations:
+          summary: "Application errors detected"
+          description: "Target application is returning HTTP 5xx errors."
+
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="target-app"}[1m]))) > 2
+        for: 10s
+        labels:
+          severity: warning
+          service: target-app
+        annotations:
+          summary: "High API latency"
+          description: "P95 response time exceeds 2 seconds."
+
+      - alert: ApplicationDown
+        expr: up{job="target-app"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          service: target-app
+        annotations:
+          summary: "Application unreachable"
+          description: "Prometheus cannot scrape the target application."
+
+      - alert: DatabaseUnavailable
+        expr: sum(increase(http_requests_total{job="target-app",handler="/health/db",status="5xx"}[1m])) > 0
+        labels:
+          severity: critical
+          service: target-db
+        annotations:
+          summary: "Database unavailable"
+          description: "TargetApp is unable to connect to MySQL"

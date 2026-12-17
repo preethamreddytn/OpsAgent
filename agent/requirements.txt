@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+langgraph
+langchain
+langchain-google-genai
+langsmith
+httpx
+python-dotenv
+pydantic
+docker
+mysql-connector-python

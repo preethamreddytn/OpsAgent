@@ -1,0 +1,179 @@
+services:
+
+  target-app:
+    build: ./backend
+    image: opsagent-target
+    container_name: target-app
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    env_file:
+      - .env
+
+    depends_on:
+      target-db:
+        condition: service_healthy
+
+    cpus: 1.0
+    mem_limit: 512m
+
+    networks:
+      - opsagent-network
+
+  target-db:
+    image: mysql:8.4
+    container_name: target-db
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+
+    volumes:
+      - target-db-data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+    networks:
+      - opsagent-network
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+
+    ports:
+      - "127.0.0.1:9090:9090"
+
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus-data:/prometheus
+
+    networks:
+      - opsagent-network
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.60.5
+    container_name: cadvisor
+
+    ports:
+      - "127.0.0.1:8081:8080"
+
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+
+    privileged: true
+
+    networks:
+      - opsagent-network
+
+  grafana:
+    image: grafana/grafana:12.0.2
+    container_name: grafana
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+    networks:
+      - opsagent-network
+
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: loki
+
+    ports:
+      - "127.0.0.1:3100:3100"
+
+    command: -config.file=/etc/loki/loki-config.yml
+
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+
+    networks:
+      - opsagent-network
+  alloy:
+    image: grafana/alloy:v1.9.2
+    container_name: alloy
+
+    ports:
+      - "127.0.0.1:12345:12345"
+
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+
+    depends_on:
+      - loki
+
+    networks:
+      - opsagent-network
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: alertmanager
+
+    ports:
+      - "127.0.0.1:9093:9093"
+
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+
+    networks:
+      - opsagent-network
+  opsagent:
+    build: ./agent
+    image: opsagent-ai
+    container_name: opsagent
+
+    ports:
+      - "127.0.0.1:8001:8001"
+
+    env_file:
+      - .env
+
+    networks:
+      - opsagent-network
+    
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - opsagent-data:/app/data
+
+networks:
+  opsagent-network:
+    driver: bridge
+
+
+volumes:
+  target-db-data:
+    external: true
+
+  prometheus-data:
+  grafana-data:
+  loki-data:
+  alloy-data:
+  alertmanager-data:
+  opsagent-data:
+
+  
